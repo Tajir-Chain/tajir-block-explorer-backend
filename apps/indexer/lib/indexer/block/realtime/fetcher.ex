@@ -29,6 +29,7 @@ defmodule Indexer.Block.Realtime.Fetcher do
       async_import_token_instances: 1,
       async_import_tokens: 2,
       async_import_uncles: 2,
+      async_import_polygon_zkevm_bridge_l1_tokens: 1,
       fetch_and_import_range: 2
     ]
 
@@ -388,6 +389,11 @@ defmodule Indexer.Block.Realtime.Fetcher do
     Optimism.handle_realtime_l2_reorg(reorg_block_number, Indexer.Fetcher.Optimism.Interop.MessageFailed)
     Indexer.Fetcher.Optimism.TransactionBatch.handle_l2_reorg(reorg_block_number)
     Indexer.Fetcher.Optimism.Withdrawal.remove(reorg_block_number)
+
+    if Application.get_env(:explorer, :chain_identity) == {:optimism, :agglayer} do
+      # credo:disable-for-next-line Credo.Check.Design.AliasUsage
+      Indexer.Fetcher.PolygonZkevm.BridgeL2.reorg_handle(reorg_block_number)
+    end
   end
 
   # Removes all rows from `shibarium_bridge` table
@@ -547,6 +553,7 @@ defmodule Indexer.Block.Realtime.Fetcher do
     async_import_uncles(imported, realtime?)
     async_import_replaced_transactions(imported, realtime?)
     async_import_blobs(imported, realtime?)
+    async_import_polygon_zkevm_bridge_l1_tokens(imported)
     async_import_celo_epoch_block_operations(imported, realtime?)
     async_import_celo_accounts(imported, realtime?)
     async_import_filecoin_addresses_info(imported, realtime?)

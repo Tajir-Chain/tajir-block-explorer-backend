@@ -29,6 +29,10 @@ defmodule ConfigHelper do
         {:optimism, :celo} => [
           Explorer.Repo.Optimism,
           Explorer.Repo.Celo
+        ],
+        {:optimism, :agglayer} => [
+          Explorer.Repo.Optimism,
+          Explorer.Repo.PolygonZkevm
         ]
       }
       |> Map.get(chain_identity(), [])
@@ -486,7 +490,10 @@ defmodule ConfigHelper do
     "zilliqa" => :zilliqa,
     "zksync" => :zksync,
     "neon" => :neon,
-    "optimism-celo" => {:optimism, :celo}
+    "optimism-celo" => {:optimism, :celo},
+    "optimism-agglayer" => {:optimism, :agglayer},
+    # Tajir legacy alias (underscore). Prefer optimism-agglayer.
+    "optimism_agglayer" => {:optimism, :agglayer}
   }
 
   @doc """

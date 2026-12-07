@@ -75,6 +75,10 @@ defmodule Explorer.Chain.Import.Stage.ChainTypeSpecific do
       Runner.Celo.ElectionRewards,
       Runner.Celo.EpochRewards,
       Runner.Celo.AggregatedElectionRewards
+    ],
+    {:optimism, :agglayer} => [
+      Runner.PolygonZkevm.BridgeL1Tokens,
+      Runner.PolygonZkevm.BridgeOperations
     ]
   }
 

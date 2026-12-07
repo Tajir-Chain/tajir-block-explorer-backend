@@ -26,12 +26,18 @@ defmodule Indexer.Fetcher.RollupL1ReorgMonitor do
 
     case chain_type do
       :optimism ->
-        [
+        base = [
           Indexer.Fetcher.Optimism.Deposit,
           Indexer.Fetcher.Optimism.OutputRoot,
           Indexer.Fetcher.Optimism.TransactionBatch,
           Indexer.Fetcher.Optimism.WithdrawalEvent
         ]
+
+        if Application.get_env(:explorer, :chain_identity) == {:optimism, :agglayer} do
+          base ++ [Indexer.Fetcher.PolygonZkevm.BridgeL1]
+        else
+          base
+        end
 
       :scroll ->
         [

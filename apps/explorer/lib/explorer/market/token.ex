@@ -20,6 +20,7 @@ defmodule Explorer.Market.Token do
    * `:volume_24h` - The volume from the last 24 hours
    * `:image_url` - Token image URL
    * `:circulating_supply` - Circulating supply of a token
+   * `:price_change_percentage_24h` - 24-hour price change percentage in the configured currency
   """
   @type t :: %__MODULE__{
           available_supply: Decimal.t() | nil,
@@ -33,12 +34,14 @@ defmodule Explorer.Market.Token do
           fiat_value: Decimal.t() | nil,
           volume_24h: Decimal.t() | nil,
           image_url: String.t() | nil,
-          circulating_supply: Decimal.t() | nil
+          circulating_supply: Decimal.t() | nil,
+          price_change_percentage_24h: float() | nil
         }
 
   @derive JSON.Encoder
   @enforce_keys ~w(available_supply total_supply btc_value last_updated market_cap tvl name symbol fiat_value volume_24h image_url circulating_supply)a
-  defstruct ~w(available_supply total_supply btc_value last_updated market_cap tvl name symbol fiat_value volume_24h image_url circulating_supply)a
+  defstruct ~w(available_supply total_supply btc_value last_updated market_cap tvl name symbol fiat_value volume_24h image_url circulating_supply)a ++
+              [price_change_percentage_24h: nil]
 
   def null,
     do: %__MODULE__{

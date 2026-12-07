@@ -32,6 +32,7 @@ defmodule Indexer.Block.Fetcher do
   alias Indexer.Fetcher.CoinBalance.Catchup, as: CoinBalanceCatchup
   alias Indexer.Fetcher.CoinBalance.Realtime, as: CoinBalanceRealtime
   alias Indexer.Fetcher.Filecoin.AddressInfo, as: FilecoinAddressInfo
+  alias Indexer.Fetcher.PolygonZkevm.BridgeL1Tokens, as: PolygonZkevmBridgeL1Tokens
   alias Indexer.Fetcher.TokenBalance.Current, as: TokenBalanceCurrent
   alias Indexer.Fetcher.TokenBalance.Historical, as: TokenBalanceHistorical
   alias Indexer.Fetcher.TokenInstance.Realtime, as: TokenInstanceRealtime
@@ -72,6 +73,7 @@ defmodule Indexer.Block.Fetcher do
   alias Indexer.Transform.Scroll.L1FeeParams, as: ScrollL1FeeParams
 
   alias Indexer.Transform.Arbitrum.Messaging, as: ArbitrumMessaging
+  alias Indexer.Transform.PolygonZkevm.Bridge, as: PolygonZkevmBridge
   alias Indexer.Transform.Shibarium.Bridge, as: ShibariumBridge
 
   alias Indexer.Transform.Blocks, as: TransformBlocks
@@ -210,6 +212,11 @@ defmodule Indexer.Block.Fetcher do
              do: ShibariumBridge.parse(blocks, transactions_with_receipts, logs),
              else: []
            ),
+         polygon_zkevm_bridge_operations =
+           if(callback_module == Indexer.Block.Realtime.Fetcher,
+             do: PolygonZkevmBridge.parse(blocks, logs),
+             else: []
+           ),
          {arbitrum_xlevel_messages, arbitrum_transactions_for_further_handling} =
            ArbitrumMessaging.parse(transactions_with_receipts, logs),
          %FetchedBeneficiaries{params_set: beneficiary_params_set, errors: beneficiaries_errors} =
@@ -221,6 +228,7 @@ defmodule Indexer.Block.Fetcher do
              logs: logs,
              mint_transfers: mint_transfers,
              shibarium_bridge_operations: shibarium_bridge_operations,
+             polygon_zkevm_bridge_operations: polygon_zkevm_bridge_operations,
              token_transfers: token_transfers,
              transactions: transactions_with_receipts,
              withdrawals: withdrawals_params,
@@ -261,6 +269,7 @@ defmodule Indexer.Block.Fetcher do
              optimism_withdrawals: optimism_withdrawals,
              scroll_l1_fee_params: scroll_l1_fee_params,
              shibarium_bridge_operations: shibarium_bridge_operations,
+             polygon_zkevm_bridge_operations: polygon_zkevm_bridge_operations,
              celo_gas_tokens: celo_gas_tokens,
              celo_epochs: celo_l1_epochs ++ celo_l2_epochs,
              celo_pending_account_operations: celo_pending_account_operations,
@@ -445,6 +454,15 @@ defmodule Indexer.Block.Fetcher do
     end)
   end
 
+  defp do_chain_identity_import_options(
+         {:optimism, :agglayer},
+         basic_import_options,
+         %{polygon_zkevm_bridge_operations: polygon_zkevm_bridge_operations} = _chain_specific_import_options
+       ) do
+    basic_import_options
+    |> Map.put_new(:polygon_zkevm_bridge_operations, %{params: polygon_zkevm_bridge_operations})
+  end
+
   defp do_chain_identity_import_options(_, basic_import_options, _chain_specific_import_options) do
     basic_import_options
   end
@@ -626,6 +644,13 @@ defmodule Indexer.Block.Fetcher do
   end
 
   def async_import_token_instances(_), do: :ok
+
+  @spec async_import_polygon_zkevm_bridge_l1_tokens(map()) :: :ok
+  def async_import_polygon_zkevm_bridge_l1_tokens(%{polygon_zkevm_bridge_operations: operations}) do
+    PolygonZkevmBridgeL1Tokens.async_fetch(operations)
+  end
+
+  def async_import_polygon_zkevm_bridge_l1_tokens(_), do: :ok
 
   def async_import_blobs(%{blocks: blocks}, realtime?) do
     timestamps =

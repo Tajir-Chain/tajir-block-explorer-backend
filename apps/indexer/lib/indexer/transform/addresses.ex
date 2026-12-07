@@ -126,6 +126,11 @@ defmodule Indexer.Transform.Addresses do
         %{from: :user, to: :hash}
       ]
     ],
+    polygon_zkevm_bridge_operations: [
+      [
+        %{from: :l2_token_address, to: :hash}
+      ]
+    ],
     token_transfers: [
       [
         %{from: :block_number, to: :fetched_coin_balance_block_number},
@@ -569,6 +574,11 @@ defmodule Indexer.Transform.Addresses do
           optional(:shibarium_bridge_operations) => [
             %{
               required(:user) => String.t()
+            }
+          ],
+          optional(:polygon_zkevm_bridge_operations) => [
+            %{
+              optional(:l2_token_address) => String.t()
             }
           ],
           optional(:token_transfers) => [

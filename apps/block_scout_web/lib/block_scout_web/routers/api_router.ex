@@ -322,16 +322,30 @@ defmodule BlockScoutWeb.Routers.ApiRouter do
         get("/batches/:number", V2.OptimismController, :batch_by_number)
         get("/output-roots", V2.OptimismController, :output_roots)
         get("/output-roots/count", V2.OptimismController, :output_roots_count)
-        get("/deposits", V2.OptimismController, :deposits)
-        get("/deposits/count", V2.OptimismController, :deposits_count)
-        get("/withdrawals", V2.OptimismController, :withdrawals)
-        get("/withdrawals/count", V2.OptimismController, :withdrawals_count)
         get("/games", V2.OptimismController, :games)
         get("/games/count", V2.OptimismController, :games_count)
         get("/interop/messages", V2.OptimismController, :interop_messages)
         get("/interop/messages/count", V2.OptimismController, :interop_messages_count)
         get("/interop/messages/:unique_id", V2.OptimismController, :interop_message)
         get("/interop/public-key", V2.OptimismController, :interop_public_key)
+
+        # OP portal deposits/withdrawals only for plain Optimism (not AggLayer).
+        if @chain_identity == {:optimism, nil} do
+          get("/deposits", V2.OptimismController, :deposits)
+          get("/deposits/count", V2.OptimismController, :deposits_count)
+          get("/withdrawals", V2.OptimismController, :withdrawals)
+          get("/withdrawals/count", V2.OptimismController, :withdrawals_count)
+        end
+      end
+    end
+
+    # AggLayer bridge uses zkEVM-compatible deposit/withdrawal APIs for the frontend.
+    if @chain_identity == {:optimism, :agglayer} do
+      scope "/zkevm" do
+        get("/deposits", V2.PolygonZkevmController, :deposits)
+        get("/deposits/count", V2.PolygonZkevmController, :deposits_count)
+        get("/withdrawals", V2.PolygonZkevmController, :withdrawals)
+        get("/withdrawals/count", V2.PolygonZkevmController, :withdrawals_count)
       end
     end
 

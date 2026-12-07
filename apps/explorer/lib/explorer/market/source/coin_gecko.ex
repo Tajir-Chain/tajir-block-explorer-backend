@@ -153,7 +153,8 @@ defmodule Explorer.Market.Source.CoinGecko do
          fiat_value: Source.to_decimal(market_data["current_price"][config(:currency)]),
          volume_24h: Source.to_decimal(market_data["total_volume"][config(:currency)]),
          image_url: Source.handle_image_url(data["image"]["small"] || data["image"]["thumb"]),
-         circulating_supply: Source.to_decimal(market_data["circulating_supply"])
+         circulating_supply: Source.to_decimal(market_data["circulating_supply"]),
+         price_change_percentage_24h: price_change_percentage_24h(market_data)
        }}
     else
       nil -> {:error, coin_id_not_specified_error}
@@ -312,6 +313,14 @@ defmodule Explorer.Market.Source.CoinGecko do
   end
 
   defp fold_into_daily_records(_points), do: []
+
+  defp price_change_percentage_24h(market_data) do
+    case get_in(market_data, ["price_change_percentage_24h_in_currency", config(:currency)]) do
+      value when is_float(value) -> value
+      value when is_integer(value) -> value / 1
+      _ -> nil
+    end
+  end
 
   defp fold_daily_chunks([], _earliest?, acc), do: Enum.reverse(acc)
 
